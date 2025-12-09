@@ -93,7 +93,7 @@ export default function VolumeHome() {
       )}
 
       <Section title={`Capítulos (${manifest.chapters.length})`}>
-        <ChapterTrack volumeId={manifest.volumeId} chapters={manifest.chapters} notes={notes} />
+        <ChapterTrack volumeId={manifest.volumeId} chapters={manifest.chapters} />
       </Section>
     </div>
   );
