@@ -1,13 +1,19 @@
 import type { PropsWithChildren } from "react";
 
-type Props = PropsWithChildren<{ title: string; subtitle?: string }>;
+type Props = PropsWithChildren<{
+  title: string;
+  subtitle?: string;
+  className?: string;
+}>;
 
-export default function Section({ title, subtitle, children }: Props) {
+export default function Section({ title, subtitle, children, className = "" }: Props) {
+  const classes = ["section", className].filter(Boolean).join(" ");
+
   return (
-    <div style={{ marginTop: 16 }}>
-      <div style={{ marginBottom: 10 }}>
-        <div style={{ fontWeight: 700 }}>{title}</div>
-        {subtitle && <div style={{ opacity: 0.6, fontSize: 12 }}>{subtitle}</div>}
+    <div className={classes}>
+      <div className="section__header">
+        <div className="section__title">{title}</div>
+        {subtitle && <div className="section__subtitle">{subtitle}</div>}
       </div>
       {children}
     </div>

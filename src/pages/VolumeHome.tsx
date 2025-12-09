@@ -9,7 +9,7 @@ import VolumeStatsPanel from "../ui/VolumesStatsPanel";
 import { getNextChapter } from "../domain/recomendations";
 import Card from "../ui/primitives/Cards";
 import Section from "../ui/primitives/Sections";
-import { isVolumeBlocked } from "../domain/blocking";
+import { isVolumeBlocked, PASS_THRESHOLD } from "../domain/blocking";
 import { canAccessVolume, getPrerequisite } from "../domain/progression";
 
 export default function VolumeHome() {
@@ -28,13 +28,13 @@ export default function VolumeHome() {
 
   if (!allowed) {
     return (
-      <div>
-        <h1>{volume.title}</h1>
-        <p style={{ opacity: 0.7, marginTop: 0 }}>{volume.subtitle}</p>
+      <div className="page">
+        <h1 className="page-title">{volume.title}</h1>
+        <p className="page-subtitle page-subtitle--tight">{volume.subtitle}</p>
 
-        <Card style={{ marginTop: 12 }}>
+        <Card className="mt-2">
           <strong>Volume bloqueado</strong>
-          <div style={{ opacity: 0.7, marginTop: 6 }}>
+          <div className="muted mt-1">
             Você precisa concluir e ser aprovado em <strong>{prereq?.toUpperCase()}</strong> antes
             de acessar este volume.
           </div>
@@ -45,12 +45,10 @@ export default function VolumeHome() {
 
   if (!manifest) {
     return (
-      <div>
-        <h1>{volume.title}</h1>
-        <p style={{ opacity: 0.7, marginTop: 0 }}>{volume.subtitle}</p>
-        <Card style={{ borderStyle: "dashed" }}>
-          Trilha ainda não configurada para este volume.
-        </Card>
+      <div className="page">
+        <h1 className="page-title">{volume.title}</h1>
+        <p className="page-subtitle page-subtitle--tight">{volume.subtitle}</p>
+        <Card className="card--dashed">Trilha ainda não configurada para este volume.</Card>
       </div>
     );
   }
@@ -61,16 +59,18 @@ export default function VolumeHome() {
   const next = blocked ? null : getNextChapter(manifest.chapters, vNotes);
 
   return (
-    <div>
-      <h1>{volume.title}</h1>
-      <p style={{ opacity: 0.7, marginTop: 0 }}>{volume.subtitle}</p>
+    <div className="page">
+      <div className="page-header">
+        <h1 className="page-title">{volume.title}</h1>
+        <p className="page-subtitle">{volume.subtitle}</p>
+      </div>
 
       <VolumeStatsPanel stats={stats} />
 
       {blocked && (
-        <Card style={{ marginTop: 12, borderColor: "#ddd" }}>
+        <Card className="notice is-warn mt-2">
           <strong>Volume bloqueado</strong>
-          <div style={{ opacity: 0.7, marginTop: 6 }}>
+          <div className="muted mt-1">
             Com as notas atuais, mesmo tirando 10 nos capítulos restantes, sua média final máxima
             fica abaixo de <strong>{PASS_THRESHOLD.toFixed(1)}</strong>.
             <br />
@@ -82,10 +82,7 @@ export default function VolumeHome() {
       {next && (
         <Section title="Capítulo recomendado" subtitle="primeiro ainda sem nota">
           <Card>
-            <Link
-              to={`/${manifest.volumeId}/capitulo/${next.id}`}
-              style={{ textDecoration: "none", color: "inherit" }}
-            >
+            <Link to={`/${manifest.volumeId}/capitulo/${next.id}`} className="link-reset">
               <strong>{next.id}</strong> — {next.title}
             </Link>
           </Card>

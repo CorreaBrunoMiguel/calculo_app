@@ -11,7 +11,6 @@ function isPlainObject(v: unknown): v is Record<string, unknown> {
 }
 
 function isProbablyNotesState(v: unknown): v is NotesState {
-  // Validação leve: só garante que é objeto de objetos
   if (!isPlainObject(v)) return false;
 
   for (const vol of Object.values(v)) {
@@ -65,7 +64,7 @@ export default function NotesBackupPanel({ notes, setNotes }: Props) {
 
   function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
-    e.target.value = ""; // permite reimportar o mesmo arquivo
+    e.target.value = "";
     if (!file) return;
 
     const reader = new FileReader();
@@ -91,42 +90,14 @@ export default function NotesBackupPanel({ notes, setNotes }: Props) {
   }
 
   return (
-    <div
-      style={{
-        border: "1px solid #e5e5e5",
-        borderRadius: 12,
-        padding: 14,
-        display: "flex",
-        gap: 8,
-        alignItems: "center",
-        flexWrap: "wrap"
-      }}
-    >
-      <strong>Backup das notas</strong>
+    <div className="backup-panel">
+      <strong className="backup-panel__title">Backup das notas</strong>
 
-      <button
-        onClick={handleExport}
-        style={{
-          padding: "6px 10px",
-          borderRadius: 8,
-          border: "1px solid #ddd",
-          background: "white",
-          cursor: "pointer"
-        }}
-      >
+      <button onClick={handleExport} className="btn btn--default btn--sm">
         Exportar JSON
       </button>
 
-      <button
-        onClick={handleImportClick}
-        style={{
-          padding: "6px 10px",
-          borderRadius: 8,
-          border: "1px solid #ddd",
-          background: "white",
-          cursor: "pointer"
-        }}
-      >
+      <button onClick={handleImportClick} className="btn btn--default btn--sm">
         Importar JSON
       </button>
 
@@ -135,10 +106,10 @@ export default function NotesBackupPanel({ notes, setNotes }: Props) {
         type="file"
         accept="application/json"
         onChange={handleFileChange}
-        style={{ display: "none" }}
+        className="is-hidden"
       />
 
-      <span style={{ opacity: 0.6, fontSize: 12 }}>Dica: exporte antes de limpar o navegador.</span>
+      <span className="backup-panel__hint">Dica: exporte antes de limpar o navegador.</span>
     </div>
   );
 }

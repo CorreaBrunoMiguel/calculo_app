@@ -1,5 +1,5 @@
 import type { Chapter } from "../data/types";
-import type { ChapterGrade } from "../storage/notes";
+import type { ChapterGrade } from "../domain/notesTypes";
 import { isValidGradeValue } from "./grades";
 
 export type VolumeStats = {

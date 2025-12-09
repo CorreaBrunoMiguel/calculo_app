@@ -1,18 +1,16 @@
 import type { HTMLAttributes, PropsWithChildren } from "react";
 
-type Props = PropsWithChildren<HTMLAttributes<HTMLDivElement>>;
+type Props = PropsWithChildren<Omit<HTMLAttributes<HTMLDivElement>, "style">> & {
+  variant?: "default" | "tight";
+};
 
-export default function Card({ style, children, ...rest }: Props) {
+export default function Card({ variant = "default", className = "", children, ...rest }: Props) {
+  const classes = ["card", variant === "tight" ? "card--tight" : "", className]
+    .filter(Boolean)
+    .join(" ");
+
   return (
-    <div
-      {...rest}
-      style={{
-        border: "1px solid #e5e5e5",
-        borderRadius: 12,
-        padding: 14,
-        ...style
-      }}
-    >
+    <div {...rest} className={classes}>
       {children}
     </div>
   );

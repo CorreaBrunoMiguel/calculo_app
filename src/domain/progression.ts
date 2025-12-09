@@ -1,8 +1,7 @@
 import type { VolumeId } from "../data/volumes";
 import { getManifest } from "../data/manifests";
-import type { NotesState, ChapterGrade } from "../storage/notes";
+import type { NotesState, ChapterGrade } from "../domain/notesTypes";
 import { computeVolumeStats } from "./stats";
-import { isValidGradeValue } from "./grades";
 import { PASS_THRESHOLD } from "./blocking";
 
 const ORDER: VolumeId[] = ["calculo1", "calculo2", "calculo3", "calculo4"];

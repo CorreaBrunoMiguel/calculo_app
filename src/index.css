@@ -1,7 +1,213 @@
 :root {
-  font-family: system-ui, Arial, sans-serif;
+  /* base com leve cor */
+  --bg: #e6ecf5;
+  /* azul-cinza suave (não pálido) */
+  --surface: #ffffff;
+  --surface-2: #f1f6ff;
+  /* superfície com leve tinta azul */
+
+  /* texto */
+  --text: #0f172a;
+  --text-2: #334155;
+  --muted: #64748b;
+
+  /* bordas/sombras (mais presença) */
+  --border: rgba(2, 6, 23, 0.12);
+  --border-strong: rgba(2, 6, 23, 0.22);
+  --shadow-1: 0 10px 24px rgba(2, 6, 23, 0.10);
+  --shadow-2: 0 18px 44px rgba(2, 6, 23, 0.14);
+
+  /* rádios */
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 16px;
+
+  /* acento mais vivo, porém elegante */
+  --accent: #2563eb;
+  --accent-2: #3b82f6;
+  --accent-soft: rgba(37, 99, 235, 0.12);
+
+  /* estados */
+  --warn: #f59e0b;
+  --danger: #ef4444;
+  --ok: #10b981;
+
+  --focus-ring: rgba(37, 99, 235, 0.28);
+
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
 }
 
 body {
   margin: 0;
+  background:
+    radial-gradient(900px 500px at 8% -10%, rgba(37, 99, 235, 0.10), transparent 60%),
+    radial-gradient(900px 500px at 95% 10%, rgba(16, 185, 129, 0.06), transparent 60%),
+    linear-gradient(180deg, #f8fbff 0%, var(--bg) 45%, #dde6f2 100%);
+  color: var(--text);
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, Inter, Arial, sans-serif;
+}
+
+
+/* ---------- Tipografia global ---------- */
+h1,
+h2,
+h3 {
+  margin: 0 0 0.4em 0;
+  letter-spacing: -0.02em;
+}
+
+h1 {
+  font-size: 26px;
+  font-weight: 700;
+}
+
+h2 {
+  font-size: 21px;
+  font-weight: 650;
+}
+
+h3 {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+p,
+li,
+small {
+  color: var(--text-2);
+  line-height: 1.55;
+}
+
+/* ---------- Links ---------- */
+a {
+  color: var(--accent-2);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+/* ---------- Inputs ---------- */
+input,
+select,
+textarea {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  padding: 8px 10px;
+  transition: border-color 140ms ease, box-shadow 140ms ease, background 140ms ease;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: rgba(230, 232, 238, 0.45);
+}
+
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+  border-color: var(--border-strong);
+}
+
+/* ---------- Button primitive padrão ---------- */
+.btn {
+  background: linear-gradient(180deg, var(--surface-2), var(--surface));
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  font-weight: 600;
+  box-shadow: var(--shadow-1);
+  cursor: pointer;
+  transition: transform 120ms ease, border-color 120ms ease, box-shadow 120ms ease, background 120ms ease;
+}
+
+/* Sizes */
+.btn--sm {
+  padding: 6px 10px;
+  font-size: 12.5px;
+}
+
+.btn--md {
+  padding: 8px 12px;
+  font-size: 14px;
+}
+
+/* Variants */
+.btn--ghost {
+  background: transparent;
+  opacity: 0.9;
+}
+
+.btn:hover {
+  border-color: rgba(122, 162, 255, 0.28);
+  box-shadow: var(--shadow-2);
+  transform: translateY(-0.5px);
+}
+
+.btn:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+/* ---------- Card genérico ---------- */
+.card {
+  background: linear-gradient(180deg, var(--surface), var(--surface-2));
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: 14px;
+  box-shadow: var(--shadow-1);
+}
+
+.card:hover {
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-2);
+}
+
+.card--tight {
+  padding: 10px;
+  border-radius: var(--r-md);
+}
+
+/* Acento leve para áreas-chave */
+.soft-accent {
+  background: var(--accent-soft);
+  border: 1px solid rgba(122, 162, 255, 0.18);
+}
+
+/* ---------- Sections ---------- */
+.section {
+  margin-top: 16px;
+}
+
+.section__header {
+  margin-bottom: 10px;
+}
+
+.section__title {
+  font-weight: 700;
+  color: var(--text);
+}
+
+.section__subtitle {
+  opacity: 0.65;
+  font-size: 12px;
+  color: var(--muted);
 }

@@ -43,14 +43,14 @@ export default function ChapterHome() {
     const prereq = getPrerequisite(vId);
 
     return (
-      <div>
-        <div style={{ marginBottom: 12 }}>
+      <div className="chapter-page">
+        <div className="back-link">
           <Link to={`/${volume.id}`}>← Voltar para {volume.title}</Link>
         </div>
 
         <Card>
           <strong>Acesso bloqueado</strong>
-          <div style={{ opacity: 0.7, marginTop: 6 }}>
+          <div className="muted mt-1">
             {access.reason === "VOLUME_PREREQ" && (
               <>
                 Você precisa ser aprovado em <strong>{prereq?.toUpperCase()}</strong> antes de
@@ -92,8 +92,8 @@ export default function ChapterHome() {
 
   if (!manifest || !chapter) {
     return (
-      <div>
-        <div style={{ marginBottom: 12 }}>
+      <div className="chapter-page">
+        <div className="back-link">
           <Link to={`/${volume.id}`}>← Voltar para {volume.title}</Link>
         </div>
         <div>Capítulo não encontrado.</div>
@@ -106,14 +106,14 @@ export default function ChapterHome() {
 
   if (blocked && !hasValidGrade) {
     return (
-      <div>
-        <div style={{ marginBottom: 12 }}>
+      <div className="chapter-page">
+        <div className="back-link">
           <Link to={`/${volume.id}`}>← Voltar para {volume.title}</Link>
         </div>
 
         <Card>
           <strong>Volume bloqueado</strong>
-          <div style={{ opacity: 0.7, marginTop: 6 }}>
+          <div className="muted mt-1">
             Com as notas atuais, não é possível atingir {PASS_THRESHOLD.toFixed(1)} no final do
             volume.
             <br />
@@ -137,28 +137,19 @@ export default function ChapterHome() {
   function handleRetake() {
     if (!existing) return;
     setNotes((prev) => retakeChapter(prev, vId, chapter.id));
-    setInput(""); // opcional: te força a digitar a nova nota conscientemente
+    setInput("");
   }
 
   return (
-    <div>
-      <div style={{ marginBottom: 12 }}>
+    <div className="chapter-page">
+      <div className="back-link">
         <Link to={`/${volume.id}`}>← Voltar para {volume.title}</Link>
       </div>
 
       <h1>{volume.title}</h1>
       <h2>Capítulo {chapter.id}</h2>
 
-      {/* Bloco de nota */}
-      <Card
-        style={{
-          marginTop: 12,
-          display: "flex",
-          gap: 8,
-          alignItems: "center",
-          flexWrap: "wrap"
-        }}
-      >
+      <Card className="chapter-grade-card">
         <strong>Nota:</strong>
 
         <input
@@ -167,13 +158,7 @@ export default function ChapterHome() {
           placeholder="0 - 10"
           inputMode="decimal"
           disabled={locked}
-          style={{
-            width: 90,
-            padding: "6px 8px",
-            borderRadius: 8,
-            border: "1px solid #ddd",
-            opacity: locked ? 0.6 : 1
-          }}
+          className={["chapter-grade-input", locked ? "is-disabled" : ""].join(" ")}
         />
 
         <Button onClick={handleSave} size="sm" disabled={locked}>
@@ -185,7 +170,7 @@ export default function ChapterHome() {
         </Button>
 
         {existing?.updatedAt && (
-          <span style={{ marginLeft: "auto", opacity: 0.6, fontSize: 12 }}>
+          <span className="chapter-grade-updated">
             Atualizada em {new Date(existing.updatedAt).toLocaleString()}
           </span>
         )}
@@ -194,13 +179,11 @@ export default function ChapterHome() {
       {existing?.attempts?.length ? (
         <Section title="Tentativas anteriores">
           <Card>
-            <ul style={{ margin: 0, paddingLeft: 18, display: "grid", gap: 6 }}>
+            <ul className="attempts-list">
               {existing.attempts.map((a, idx) => (
                 <li key={idx}>
                   <strong>{a.grade.toFixed(1)}</strong>{" "}
-                  <span style={{ opacity: 0.6, fontSize: 12 }}>
-                    ({new Date(a.at).toLocaleString()})
-                  </span>
+                  <span className="attempts-date">({new Date(a.at).toLocaleString()})</span>
                 </li>
               ))}
             </ul>
@@ -208,19 +191,11 @@ export default function ChapterHome() {
         </Section>
       ) : null}
 
-      {/* Markdown */}
-      <div
-        style={{
-          border: "1px solid #eaeaea",
-          borderRadius: 12,
-          padding: 16,
-          marginTop: 16
-        }}
-      >
+      <div className="markdown-box">
         {content ? (
           <ReactMarkdown remarkPlugins={[remarkGfm]}>{content}</ReactMarkdown>
         ) : (
-          <div style={{ opacity: 0.6 }}>Carregando conteúdo...</div>
+          <div className="muted">Carregando conteúdo...</div>
         )}
       </div>
     </div>

@@ -8,7 +8,6 @@ import Card from "./primitives/Cards";
 import { useNotes } from "../storage/useNotes";
 import { upsertGrade } from "../storage/notes";
 
-import { isVolumeBlocked } from "../domain/blocking";
 import { isValidGradeValue } from "../domain/grades";
 import { canOpenChapter } from "../domain/access";
 
@@ -22,15 +21,12 @@ export default function ChapterTrack({ volumeId, chapters }: Props) {
   const ordered = [...chapters].sort((a, b) => a.order - b.order);
   const volumeNotes = notes[volumeId] ?? {};
 
-  const blocked = isVolumeBlocked(chapters, volumeNotes as any);
-
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editingValue, setEditingValue] = useState<string>("");
 
   function startEdit(chapterId: string) {
     const existing = volumeNotes[chapterId];
     const locked = existing?.locked === true && isValidGradeValue(existing?.grade);
-
     if (locked) return;
 
     setEditingId(chapterId);
@@ -53,15 +49,7 @@ export default function ChapterTrack({ volumeId, chapters }: Props) {
   }
 
   return (
-    <ul
-      style={{
-        listStyle: "none",
-        padding: 0,
-        margin: 0,
-        display: "grid",
-        gap: 10
-      }}
-    >
+    <ul className="chapter-track">
       {ordered.map((ch) => {
         const existing = volumeNotes[ch.id];
         const g = existing?.grade;
@@ -69,56 +57,41 @@ export default function ChapterTrack({ volumeId, chapters }: Props) {
         const done = isValidGradeValue(g);
         const canOpen = canOpenChapter(volumeId, ch.id, notes);
 
-        const titleNode = (
-          <>
-            <strong style={{ marginRight: 8 }}>{ch.id}</strong>
-            {ch.title}
-            {done && <span style={{ marginLeft: 8, fontSize: 12, opacity: 0.6 }}>concluído</span>}
-            {!canOpen && (
-              <span style={{ marginLeft: 8, fontSize: 12, opacity: 0.6 }}>bloqueado</span>
-            )}
-          </>
-        );
-
         const isEditing = editingId === ch.id;
         const locked = existing?.locked === true && done;
 
+        const titleNode = (
+          <span className="chapter-card__title">
+            <strong className="chapter-id">{ch.id}</strong>
+            <span>{ch.title}</span>
+            {done && <span className="chapter-meta">concluído</span>}
+            {!canOpen && <span className="chapter-meta">bloqueado</span>}
+          </span>
+        );
+
         return (
-          <li key={ch.id}>
+          <li key={ch.id} className="chapter-track__item">
             <Card
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-                padding: "10px 12px",
-                opacity: canOpen ? 1 : 0.5
-              }}
+              className={["chapter-card", !canOpen ? "chapter-card--locked" : ""]
+                .filter(Boolean)
+                .join(" ")}
             >
               {canOpen ? (
-                <Link
-                  to={`/${volumeId}/capitulo/${ch.id}`}
-                  style={{ textDecoration: "none", color: "inherit" }}
-                >
+                <Link to={`/${volumeId}/capitulo/${ch.id}`} className="chapter-link">
                   {titleNode}
                 </Link>
               ) : (
                 <span>{titleNode}</span>
               )}
 
-              {/* Área de nota rápida */}
-              <span>
+              <span className="quick-grade">
                 {isEditing ? (
                   <input
                     value={editingValue}
                     onChange={(e) => setEditingValue(e.target.value)}
                     inputMode="decimal"
                     autoFocus
-                    style={{
-                      width: 70,
-                      padding: "4px 6px",
-                      borderRadius: 6,
-                      border: "1px solid #ddd"
-                    }}
+                    className="quick-grade__input"
                     onKeyDown={(e) => {
                       if (e.key === "Enter") commitEdit(ch.id);
                       if (e.key === "Escape") cancelEdit();
@@ -128,11 +101,13 @@ export default function ChapterTrack({ volumeId, chapters }: Props) {
                 ) : (
                   <strong
                     onClick={() => startEdit(ch.id)}
-                    style={{
-                      opacity: done ? 1 : 0.5,
-                      cursor: locked ? "not-allowed" : "pointer",
-                      userSelect: "none"
-                    }}
+                    className={[
+                      "quick-grade__value",
+                      !done ? "quick-grade__value--pending" : "",
+                      locked ? "quick-grade__value--locked" : ""
+                    ]
+                      .filter(Boolean)
+                      .join(" ")}
                     title={
                       locked
                         ? "Nota travada. Use 'Refazer prova' no capítulo."

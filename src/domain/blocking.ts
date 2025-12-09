@@ -1,5 +1,5 @@
 import type { Chapter } from "../data/types";
-import type { ChapterGrade } from "../storage/notes";
+import type { ChapterGrade } from "../domain/notesTypes";
 import { computeVolumeStats } from "./stats";
 
 export const PASS_THRESHOLD = 7;

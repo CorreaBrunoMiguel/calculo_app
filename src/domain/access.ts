@@ -1,6 +1,6 @@
 import type { VolumeId } from "../data/volumes";
 import { getManifest } from "../data/manifests";
-import type { NotesState, ChapterGrade } from "../storage/notes";
+import type { NotesState, ChapterGrade } from "../domain/notesTypes";
 
 import { canAccessVolume } from "./progression";
 import { isVolumeBlocked } from "./blocking";
