@@ -10,6 +10,7 @@ import { upsertGrade } from "../storage/notes";
 
 import { isVolumeBlocked } from "../domain/blocking";
 import { isValidGradeValue } from "../domain/grades";
+import { canOpenChapter } from "../domain/access";
 
 type Props = {
   volumeId: VolumeId;
@@ -66,7 +67,7 @@ export default function ChapterTrack({ volumeId, chapters }: Props) {
         const g = existing?.grade;
 
         const done = isValidGradeValue(g);
-        const canOpen = !blocked || done;
+        const canOpen = canOpenChapter(volumeId, ch.id, notes);
 
         const titleNode = (
           <>

@@ -14,6 +14,9 @@ import Section from "../ui/primitives/Sections";
 import { isValidGradeValue } from "../domain/grades";
 import { isVolumeBlocked, PASS_THRESHOLD } from "../domain/blocking";
 
+import { getChapterAccess } from "../domain/access";
+import { getPrerequisite } from "../domain/progression";
+
 export default function ChapterHome() {
   const { volumeId, chapterId } = useParams();
   const [content, setContent] = useState<string>("");
@@ -31,6 +34,42 @@ export default function ChapterHome() {
 
   const existing = chapterId ? notes[vId]?.[chapterId] : undefined;
   const locked = existing?.locked === true;
+
+  const access = chapterId
+    ? getChapterAccess(vId, chapterId, notes)
+    : { ok: false as const, reason: "CHAPTER_NOT_FOUND" as const };
+
+  if (!access.ok) {
+    const prereq = getPrerequisite(vId);
+
+    return (
+      <div>
+        <div style={{ marginBottom: 12 }}>
+          <Link to={`/${volume.id}`}>← Voltar para {volume.title}</Link>
+        </div>
+
+        <Card>
+          <strong>Acesso bloqueado</strong>
+          <div style={{ opacity: 0.7, marginTop: 6 }}>
+            {access.reason === "VOLUME_PREREQ" && (
+              <>
+                Você precisa ser aprovado em <strong>{prereq?.toUpperCase()}</strong> antes de
+                continuar.
+              </>
+            )}
+
+            {access.reason === "VOLUME_BLOCKED" && (
+              <>Volume bloqueado pela viabilidade da média. Refaça uma prova anterior.</>
+            )}
+
+            {access.reason === "MANIFEST_NOT_FOUND" && <>Manifest do volume não encontrado.</>}
+
+            {access.reason === "CHAPTER_NOT_FOUND" && <>Capítulo não encontrado.</>}
+          </div>
+        </Card>
+      </div>
+    );
+  }
 
   useEffect(() => {
     const g = existing?.grade;
