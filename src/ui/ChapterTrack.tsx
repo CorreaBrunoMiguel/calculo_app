@@ -11,6 +11,8 @@ import { upsertGrade } from "../storage/notes";
 import { isValidGradeValue } from "../domain/grades";
 import { canOpenChapter } from "../domain/access";
 
+import { COPY } from "../copy";
+
 type Props = {
   volumeId: VolumeId;
   chapters: Chapter[];
@@ -64,8 +66,10 @@ export default function ChapterTrack({ volumeId, chapters }: Props) {
           <span className="chapter-card__title">
             <strong className="chapter-id">{ch.id}</strong>
             <span>{ch.title}</span>
-            {done && <span className="chapter-meta">concluído</span>}
-            {!canOpen && <span className="chapter-meta">bloqueado</span>}
+
+            {done && <span className="chapter-meta">{COPY.chapterTrack.done}</span>}
+            {!done && canOpen && <span className="chapter-meta">pendente</span>}
+            {!canOpen && <span className="chapter-meta">{COPY.chapterTrack.blocked}</span>}
           </span>
         );
 
@@ -109,9 +113,7 @@ export default function ChapterTrack({ volumeId, chapters }: Props) {
                       .filter(Boolean)
                       .join(" ")}
                     title={
-                      locked
-                        ? "Nota travada. Use 'Refazer prova' no capítulo."
-                        : "Clique para registrar nota"
+                      locked ? COPY.chapterTrack.lockedTooltip : COPY.chapterTrack.clickToGrade
                     }
                   >
                     {done ? g!.toFixed(1) : "-"}

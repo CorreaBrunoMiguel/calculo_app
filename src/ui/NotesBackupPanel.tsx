@@ -1,10 +1,14 @@
-import { useRef } from "react";
+import { useRef, type ChangeEvent, type Dispatch, type SetStateAction } from "react";
 import type { NotesState } from "../storage/notes";
+import Button from "./primitives/Button";
+import { COPY } from "../copy";
 
 type Props = {
   notes: NotesState;
-  setNotes: React.Dispatch<React.SetStateAction<NotesState>>;
+  setNotes: Dispatch<SetStateAction<NotesState>>;
 };
+
+const SCHEMA = "studycalc-notes-v1";
 
 function isPlainObject(v: unknown): v is Record<string, unknown> {
   return typeof v === "object" && v !== null && !Array.isArray(v);
@@ -36,7 +40,7 @@ export default function NotesBackupPanel({ notes, setNotes }: Props) {
 
   function handleExport() {
     const payload = {
-      schema: "studycalc-notes-v1",
+      schema: SCHEMA,
       exportedAt: new Date().toISOString(),
       notes
     };
@@ -62,7 +66,7 @@ export default function NotesBackupPanel({ notes, setNotes }: Props) {
     fileRef.current?.click();
   }
 
-  function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
+  function handleFileChange(e: ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     e.target.value = "";
     if (!file) return;
@@ -76,14 +80,14 @@ export default function NotesBackupPanel({ notes, setNotes }: Props) {
         const incomingNotes = data?.notes && isPlainObject(data) ? data.notes : data;
 
         if (!isProbablyNotesState(incomingNotes)) {
-          alert("Arquivo inválido para backup de notas.");
+          alert(COPY.backup.invalidFile);
           return;
         }
 
         setNotes(incomingNotes);
-        alert("Backup importado com sucesso!");
+        alert(COPY.backup.importedOk);
       } catch {
-        alert("Falha ao ler o arquivo de backup.");
+        alert(COPY.backup.readFail);
       }
     };
     reader.readAsText(file);
@@ -91,15 +95,15 @@ export default function NotesBackupPanel({ notes, setNotes }: Props) {
 
   return (
     <div className="backup-panel">
-      <strong className="backup-panel__title">Backup das notas</strong>
+      <strong className="backup-panel__title">{COPY.backup.title}</strong>
 
-      <button onClick={handleExport} className="btn btn--default btn--sm">
-        Exportar JSON
-      </button>
+      <Button onClick={handleExport} size="sm">
+        {COPY.backup.exportButton}
+      </Button>
 
-      <button onClick={handleImportClick} className="btn btn--default btn--sm">
-        Importar JSON
-      </button>
+      <Button onClick={handleImportClick} size="sm">
+        {COPY.backup.importButton}
+      </Button>
 
       <input
         ref={fileRef}
@@ -109,7 +113,7 @@ export default function NotesBackupPanel({ notes, setNotes }: Props) {
         className="is-hidden"
       />
 
-      <span className="backup-panel__hint">Dica: exporte antes de limpar o navegador.</span>
+      <span className="backup-panel__hint">{COPY.backup.hint}</span>
     </div>
   );
 }

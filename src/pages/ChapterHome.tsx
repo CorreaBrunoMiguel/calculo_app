@@ -17,6 +17,8 @@ import { isVolumeBlocked, PASS_THRESHOLD } from "../domain/blocking";
 import { getChapterAccess } from "../domain/access";
 import { getPrerequisite } from "../domain/progression";
 
+import { COPY } from "../copy";
+
 export default function ChapterHome() {
   const { volumeId, chapterId } = useParams();
   const [content, setContent] = useState<string>("");
@@ -26,7 +28,13 @@ export default function ChapterHome() {
 
   const volume = useMemo(() => VOLUMES.find((v) => v.id === volumeId), [volumeId]);
 
-  if (!volume) return <div>Volume não encontrado.</div>;
+  if (!volume) {
+    return (
+      <div className="page">
+        <Card>{COPY.chapter.volumeNotFound}</Card>
+      </div>
+    );
+  }
 
   const vId = volume.id as VolumeId;
   const manifest = getManifest(vId);
@@ -39,52 +47,50 @@ export default function ChapterHome() {
     ? getChapterAccess(vId, chapterId, notes)
     : { ok: false as const, reason: "CHAPTER_NOT_FOUND" as const };
 
+  const backLabel = COPY.chapter.backToVolume(volume.title);
+
+  // --------- acesso negado ao capítulo ----------
   if (!access.ok) {
     const prereq = getPrerequisite(vId);
 
     return (
-      <div className="chapter-page">
-        <div className="back-link">
-          <Link to={`/${volume.id}`}>← Voltar para {volume.title}</Link>
+      <div className="page">
+        <div className="backlink">
+          <Link to={`/${volume.id}`}>{backLabel}</Link>
         </div>
 
         <Card>
-          <strong>Acesso bloqueado</strong>
+          <strong>{COPY.chapter.accessBlockedTitle}</strong>
           <div className="muted mt-1">
-            {access.reason === "VOLUME_PREREQ" && (
-              <>
-                Você precisa ser aprovado em <strong>{prereq?.toUpperCase()}</strong> antes de
-                continuar.
-              </>
-            )}
-
-            {access.reason === "VOLUME_BLOCKED" && (
-              <>Volume bloqueado pela viabilidade da média. Refaça uma prova anterior.</>
-            )}
-
-            {access.reason === "MANIFEST_NOT_FOUND" && <>Manifest do volume não encontrado.</>}
-
-            {access.reason === "CHAPTER_NOT_FOUND" && <>Capítulo não encontrado.</>}
+            {access.reason === "VOLUME_PREREQ" && <>{COPY.chapter.prereqBody(prereq)}</>}
+            {access.reason === "VOLUME_BLOCKED" && <>{COPY.chapter.volumeBlockedBody}</>}
+            {access.reason === "MANIFEST_NOT_FOUND" && <>{COPY.chapter.manifestNotFoundBody}</>}
+            {access.reason === "CHAPTER_NOT_FOUND" && <>{COPY.chapter.chapterNotFound}</>}
           </div>
         </Card>
       </div>
     );
   }
 
+  // --------- sincroniza input com nota existente ----------
   useEffect(() => {
     const g = existing?.grade;
     if (isValidGradeValue(g)) setInput(String(g));
     else setInput("");
   }, [existing?.grade]);
 
+  // --------- carrega markdown do capítulo ----------
   useEffect(() => {
     let alive = true;
+
     async function load() {
       if (!chapter) return;
       const mod = await chapter.md();
       if (alive) setContent(mod.default);
     }
+
     load();
+
     return () => {
       alive = false;
     };
@@ -92,33 +98,29 @@ export default function ChapterHome() {
 
   if (!manifest || !chapter) {
     return (
-      <div className="chapter-page">
-        <div className="back-link">
-          <Link to={`/${volume.id}`}>← Voltar para {volume.title}</Link>
+      <div className="page">
+        <div className="backlink">
+          <Link to={`/${volume.id}`}>{backLabel}</Link>
         </div>
-        <div>Capítulo não encontrado.</div>
+        <Card>{COPY.chapter.chapterNotFound}</Card>
       </div>
     );
   }
 
-  const blocked = isVolumeBlocked(manifest?.chapters ?? [], notes[vId]);
+  // --------- bloqueio por viabilidade de média ----------
+  const blocked = isVolumeBlocked(manifest.chapters ?? [], notes[vId]);
   const hasValidGrade = isValidGradeValue(existing?.grade);
 
   if (blocked && !hasValidGrade) {
     return (
-      <div className="chapter-page">
-        <div className="back-link">
-          <Link to={`/${volume.id}`}>← Voltar para {volume.title}</Link>
+      <div className="page">
+        <div className="backlink">
+          <Link to={`/${volume.id}`}>{backLabel}</Link>
         </div>
 
         <Card>
-          <strong>Volume bloqueado</strong>
-          <div className="muted mt-1">
-            Com as notas atuais, não é possível atingir {PASS_THRESHOLD.toFixed(1)} no final do
-            volume.
-            <br />
-            Você precisa refazer uma prova anterior antes de continuar.
-          </div>
+          <strong>{COPY.chapter.blockedTitle}</strong>
+          <div className="muted mt-1">{COPY.chapter.blockedBody(PASS_THRESHOLD)}</div>
         </Card>
       </div>
     );
@@ -141,44 +143,48 @@ export default function ChapterHome() {
   }
 
   return (
-    <div className="chapter-page">
-      <div className="back-link">
-        <Link to={`/${volume.id}`}>← Voltar para {volume.title}</Link>
+    <div className="page">
+      <div className="backlink">
+        <Link to={`/${volume.id}`}>{backLabel}</Link>
       </div>
 
-      <h1>{volume.title}</h1>
-      <h2>Capítulo {chapter.id}</h2>
+      <div className="page-header">
+        <h1 className="page-title">{volume.title}</h1>
+        <p className="page-subtitle">
+          {chapter.id}. {chapter.title}
+        </p>
+      </div>
 
       <Card className="chapter-grade-card">
-        <strong>Nota:</strong>
+        <strong>{COPY.chapter.gradeLabel}</strong>
 
         <input
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder="0 - 10"
+          placeholder={COPY.chapter.gradePlaceholder}
           inputMode="decimal"
           disabled={locked}
-          className={["chapter-grade-input", locked ? "is-disabled" : ""].join(" ")}
+          className="grade-input"
         />
 
         <Button onClick={handleSave} size="sm" disabled={locked}>
-          {locked ? "Nota travada" : "Salvar"}
+          {locked ? COPY.chapter.lockedButton : COPY.chapter.saveButton}
         </Button>
 
         <Button onClick={handleRetake} size="sm" variant="ghost" disabled={!existing}>
-          Refazer prova
+          {COPY.chapter.retakeButton}
         </Button>
 
         {existing?.updatedAt && (
           <span className="chapter-grade-updated">
-            Atualizada em {new Date(existing.updatedAt).toLocaleString()}
+            {COPY.chapter.updatedAt(new Date(existing.updatedAt).toLocaleString())}
           </span>
         )}
       </Card>
 
       {existing?.attempts?.length ? (
-        <Section title="Tentativas anteriores">
-          <Card>
+        <Section title={COPY.chapter.attemptsTitle}>
+          <Card variant="tight">
             <ul className="attempts-list">
               {existing.attempts.map((a, idx) => (
                 <li key={idx}>
@@ -195,7 +201,7 @@ export default function ChapterHome() {
         {content ? (
           <ReactMarkdown remarkPlugins={[remarkGfm]}>{content}</ReactMarkdown>
         ) : (
-          <div className="muted">Carregando conteúdo...</div>
+          <div className="muted">{COPY.chapter.loadingContent}</div>
         )}
       </div>
     </div>
