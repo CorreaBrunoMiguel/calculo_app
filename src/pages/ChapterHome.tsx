@@ -146,9 +146,8 @@ export default function ChapterHome() {
         <Link to={`/${volume.id}`}>← Voltar para {volume.title}</Link>
       </div>
 
-      <h1>
-        {volume.title} — {chapter.id} {chapter.title}
-      </h1>
+      <h1>{volume.title}</h1>
+      <h2>Capítulo {chapter.id}</h2>
 
       {/* Bloco de nota */}
       <Card
