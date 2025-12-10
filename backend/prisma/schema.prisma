@@ -1,0 +1,102 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Volume {
+  id        String   @id
+  title     String
+  order     Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  chapters  Chapter[]
+}
+
+model Chapter {
+  id        String   @id @default(cuid())
+  volumeId  String
+  code      String
+  title     String
+  order     Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  volume    Volume   @relation(fields: [volumeId], references: [id], onDelete: Cascade)
+
+  exams     Exam[]
+
+  @@unique([volumeId, code])
+  @@index([volumeId, order])
+}
+
+
+enum QuestionKind {
+  NUMERIC
+  OPEN
+}
+
+model Exam {
+  id           String   @id @default(cuid())
+
+  // relacionamento por chave composta (volumeId + code)
+  volumeId     String
+  chapterCode  String
+
+  version      Int
+  isOfficial   Boolean  @default(false)
+
+  // persistimos ambos para auditoria
+  rawMarkdown  String
+  canonicalJson Json
+
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  chapter      Chapter  @relation(fields: [volumeId, chapterCode], references: [volumeId, code], onDelete: Cascade)
+
+  questions    Question[]
+
+  @@unique([volumeId, chapterCode, version])
+  @@index([volumeId, chapterCode, isOfficial])
+}
+
+model Question {
+  id          String       @id @default(cuid())
+  examId      String
+
+  code        String
+  domain      String
+  kind        QuestionKind
+  prompt      String
+
+  // NUMERIC
+  expected    Float?
+  tolerance  Float?
+
+  // OPEN
+  rubric      String?
+
+  // pontuação base (p/ futuro)
+  maxPoints   Float    @default(1)
+
+  createdAt   DateTime @default(now())
+
+  exam        Exam     @relation(fields: [examId], references: [id], onDelete: Cascade)
+
+  @@unique([examId, code])
+  @@index([domain, kind])
+}
+
