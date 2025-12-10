@@ -91,11 +91,10 @@ export default function Home() {
         <Card>
           <ul className="attempts-list">
             <li>
-              Registre notas por capítulo para acompanhar sua <strong>média parcial</strong>.
+              As notas por capítulo serão calculadas via <strong>provas oficiais</strong>.
             </li>
             <li>
-              Quando necessário, use <strong>nova tentativa</strong> para revisar e melhorar o
-              desempenho.
+              Seu progresso será sincronizado com sua conta quando o backend estiver disponível.
             </li>
             <li>
               Volumes seguem <strong>pré-requisitos</strong> e podem ser bloqueados pela viabilidade
@@ -106,7 +105,15 @@ export default function Home() {
       </Section>
 
       {/* Backup mantém posição de recurso importante */}
-      <NotesBackupPanel notes={notes} setNotes={setNotes} />
+      <Section title="Avançado (cache local)">
+        <Card className="mb-2">
+          <div className="muted">
+            Este recurso existe enquanto o backend ainda não está ativo. Ele exporta/importa o{" "}
+            <strong>cache local</strong> de progresso.
+          </div>
+        </Card>
+        <NotesBackupPanel notes={notes} setNotes={setNotes} />
+      </Section>
 
       {/* Grid original */}
       <div className="volumes-grid">

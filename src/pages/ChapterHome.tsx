@@ -6,9 +6,7 @@ import remarkGfm from "remark-gfm";
 import { VOLUMES, type VolumeId } from "../data/volumes";
 import { getManifest } from "../data/manifests";
 import { useNotes } from "../storage/useNotes";
-import { upsertGrade, retakeChapter } from "../storage/notes";
 
-import Button from "../ui/primitives/Button";
 import Card from "../ui/primitives/Cards";
 import Section from "../ui/primitives/Sections";
 import { isValidGradeValue } from "../domain/grades";
@@ -22,9 +20,8 @@ import { COPY } from "../copy";
 export default function ChapterHome() {
   const { volumeId, chapterId } = useParams();
   const [content, setContent] = useState<string>("");
-  const [input, setInput] = useState<string>("");
 
-  const { notes, setNotes } = useNotes();
+  const { notes } = useNotes();
 
   const volume = useMemo(() => VOLUMES.find((v) => v.id === volumeId), [volumeId]);
 
@@ -35,7 +32,6 @@ export default function ChapterHome() {
   const chapter = manifest?.chapters.find((ch) => ch.id === chapterId);
 
   const existing = chapterId ? notes[vId]?.[chapterId] : undefined;
-  const locked = existing?.locked === true;
 
   const access = chapterId
     ? getChapterAccess(vId, chapterId, notes)
@@ -67,12 +63,6 @@ export default function ChapterHome() {
       </div>
     );
   }
-
-  useEffect(() => {
-    const g = existing?.grade;
-    if (isValidGradeValue(g)) setInput(String(g));
-    else setInput("");
-  }, [existing?.grade]);
 
   useEffect(() => {
     let alive = true;
@@ -116,22 +106,6 @@ export default function ChapterHome() {
     );
   }
 
-  function handleSave() {
-    if (locked) return;
-
-    const n = Number(input.replace(",", "."));
-    if (!Number.isFinite(n)) return;
-    if (n < 0 || n > 10) return;
-
-    setNotes((prev) => upsertGrade(prev, vId, chapter.id, n));
-  }
-
-  function handleRetake() {
-    if (!existing) return;
-    setNotes((prev) => retakeChapter(prev, vId, chapter.id));
-    setInput("");
-  }
-
   return (
     <div className="chapter-page">
       <div className="backlink">
@@ -141,25 +115,20 @@ export default function ChapterHome() {
       <h1>{volume.title}</h1>
       <h2>Capítulo {chapter.id}</h2>
 
+      {/* NOVA FASE: área de resultado read-only */}
       <Card className="chapter-grade-card">
         <strong>{COPY.chapter.gradeLabel}</strong>
 
-        <input
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          placeholder={COPY.chapter.gradePlaceholder}
-          inputMode="decimal"
-          disabled={locked}
-          className={["grade-input", locked ? "is-disabled" : ""].join(" ")}
-        />
-
-        <Button onClick={handleSave} size="sm" disabled={locked}>
-          {locked ? COPY.chapter.lockedButton : COPY.chapter.saveButton}
-        </Button>
-
-        <Button onClick={handleRetake} size="sm" variant="ghost" disabled={!existing}>
-          {COPY.chapter.retakeButton}
-        </Button>
+        {hasValidGrade ? (
+          <div className="muted mt-1">
+            Nota registrada: <strong>{existing!.grade.toFixed(1)}</strong>
+          </div>
+        ) : (
+          <div className="muted mt-1">
+            Avaliação deste capítulo será feita por <strong>prova</strong> quando o backend estiver
+            ativo.
+          </div>
+        )}
 
         {existing?.updatedAt && (
           <span className="chapter-grade-updated">
@@ -168,6 +137,7 @@ export default function ChapterHome() {
         )}
       </Card>
 
+      {/* Mantém histórico apenas como visualização local atual */}
       {existing?.attempts?.length ? (
         <Section title={COPY.chapter.attemptsTitle}>
           <Card>

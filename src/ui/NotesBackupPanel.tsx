@@ -1,5 +1,5 @@
 import { useRef, type ChangeEvent, type Dispatch, type SetStateAction } from "react";
-import type { NotesState } from "../storage/notes";
+import type { NotesState } from "../domain/notesTypes";
 import Button from "./primitives/Button";
 import { COPY } from "../copy";
 

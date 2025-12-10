@@ -10,7 +10,7 @@ export const COPY = {
   home: {
     title: "StudyCalc — trilha pessoal de Cálculo",
     subtitle:
-      "Estruture seus estudos por capítulos, registre suas notas e acompanhe a evolução do seu desempenho com pré-requisitos claros entre os volumes.",
+      "Estruture seus estudos por capítulos e acompanhe sua evolução com pré-requisitos claros entre os volumes. As notas serão consolidadas por avaliações quando o backend estiver ativo.",
     approvedBadge: "Requisitos de aprovação atendidos ✅",
     requiresApprovalIn: (code: string) => `Requer aprovação em ${code.toUpperCase()}`
   },
@@ -21,9 +21,9 @@ export const COPY = {
 
     blockedTitle: "Progresso temporariamente bloqueado",
     blockedBody: (threshold: number) =>
-      `Com as notas registradas até agora, mesmo obtendo 10 nos capítulos restantes, a média final máxima permaneceria abaixo de ${threshold.toFixed(
+      `Com os resultados atuais, mesmo obtendo 10 nos capítulos restantes, a média final máxima permaneceria abaixo de ${threshold.toFixed(
         1
-      )}. Para liberar a progressão, registre uma nova tentativa em um capítulo já avaliado.`,
+      )}. Para liberar a progressão, registre uma nova tentativa por avaliação em um capítulo já concluído.`,
 
     accessBlockedTitle: "Acesso restrito a este volume",
     accessBlockedBody: (prereq?: string) =>
@@ -42,14 +42,14 @@ export const COPY = {
     chaptersLabel: "capítulos",
     currentAvgLabel: "Média parcial:",
     maxPossibleLabel: "Média máxima projetada:",
-    noGradesYet: "Nenhuma nota registrada até o momento."
+    noGradesYet: "Nenhuma avaliação registrada até o momento."
   },
 
   chapterTrack: {
     done: "concluído",
     blocked: "bloqueado",
-    lockedTooltip: "Nota consolidada. Para alterar, registre uma nova tentativa no capítulo.",
-    clickToGrade: "Clique para registrar a nota"
+    lockedTooltip: "Resultado consolidado. Novas tentativas serão registradas por avaliação.",
+    clickToGrade: "Avaliação será registrada pela prova"
   },
 
   chapter: {
@@ -75,24 +75,23 @@ export const COPY = {
         1
       )} ao final do volume. Para prosseguir, registre uma nova tentativa em um capítulo já avaliado.`,
 
-    gradeLabel: "Nota:",
-    gradePlaceholder: "Ex.: 7,5",
-    lockedButton: "Nota consolidada",
-    saveButton: "Registrar nota",
+    gradeLabel: "Resultado:",
+    gradePlaceholder: "Gerado pela avaliação",
+    lockedButton: "Resultado consolidado",
+    saveButton: "Aguardar avaliação",
     retakeButton: "Registrar nova tentativa",
 
     updatedAt: (dateStr: string) => `Atualizada em ${dateStr}`,
     attemptsTitle: "Histórico de tentativas",
     loadingContent: "Carregando o material do capítulo..."
   },
-
   backup: {
-    title: "Backup das notas",
-    exportButton: "Exportar backup",
-    importButton: "Importar backup",
-    hint: "Recomendado: faça um backup antes de limpar o navegador, trocar de dispositivo ou reinstalar o aplicativo.",
-    invalidFile: "Arquivo inválido para backup de notas.",
-    importedOk: "Backup importado com sucesso!",
+    title: "Backup do cache local",
+    exportButton: "Exportar cache",
+    importButton: "Importar cache",
+    hint: "Recurso temporário enquanto o backend não está ativo. Use para migrar ou restaurar seu progresso local.",
+    invalidFile: "Arquivo inválido para backup do cache.",
+    importedOk: "Cache importado com sucesso!",
     readFail: "Não foi possível ler o arquivo de backup."
   }
 } as const;

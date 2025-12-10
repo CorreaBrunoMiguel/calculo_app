@@ -6,7 +6,7 @@ import type { VolumeId } from "../data/volumes";
 
 import Card from "./primitives/Cards";
 import { useNotes } from "../storage/useNotes";
-import { upsertGrade } from "../storage/notes";
+import { upsertGrade } from "../domain/notesOps";
 
 import { isValidGradeValue } from "../domain/grades";
 import { canOpenChapter } from "../domain/access";

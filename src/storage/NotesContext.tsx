@@ -1,7 +1,9 @@
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import type { PropsWithChildren } from "react";
-import type { NotesState } from "./notes";
-import { loadNotes, saveNotes } from "./notes";
+
+import type { NotesState } from "../domain/notesTypes";
+import type { NotesRepository } from "./notesRepo";
+import { notesRepoLocal } from "./notesRepoLocal";
 
 type NotesContextValue = {
   notes: NotesState;
@@ -10,12 +12,16 @@ type NotesContextValue = {
 
 const NotesContext = createContext<NotesContextValue | null>(null);
 
-export function NotesProvider({ children }: PropsWithChildren) {
-  const [notes, setNotes] = useState<NotesState>(() => loadNotes());
+type NotesProviderProps = PropsWithChildren<{
+  repo?: NotesRepository;
+}>;
+
+export function NotesProvider({ children, repo = notesRepoLocal }: NotesProviderProps) {
+  const [notes, setNotes] = useState<NotesState>(() => repo.load());
 
   useEffect(() => {
-    saveNotes(notes);
-  }, [notes]);
+    repo.save(notes);
+  }, [notes, repo]);
 
   const value = useMemo(() => ({ notes, setNotes }), [notes]);
 
@@ -24,8 +30,6 @@ export function NotesProvider({ children }: PropsWithChildren) {
 
 export function useNotes() {
   const ctx = useContext(NotesContext);
-  if (!ctx) {
-    throw new Error("useNotes must be used within NotesProvider");
-  }
+  if (!ctx) throw new Error("useNotes must be used within NotesProvider");
   return ctx;
 }
