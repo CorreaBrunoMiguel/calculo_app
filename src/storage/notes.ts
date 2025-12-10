@@ -1,18 +1,7 @@
 import type { VolumeId } from "../data/volumes";
+import type { Attempt, ChapterGrade, NotesState } from "../domain/notesTypes";
 
-export type Attempt = {
-  grade: number;
-  at: string;
-};
-
-export type ChapterGrade = {
-  grade: number; // 0..10
-  updatedAt: string; // ISO
-  locked: boolean;
-  attempts?: Attempt[];
-};
-
-export type NotesState = Partial<Record<VolumeId, Record<string, ChapterGrade>>>;
+export type { Attempt, ChapterGrade, NotesState };
 
 const STORAGE_KEY = "studycalc-notes-v1";
 
@@ -75,7 +64,7 @@ export function retakeChapter(
   const existing = volume[chapterId];
   if (!existing) return state;
 
-  const attempts = [
+  const attempts: Attempt[] = [
     ...(existing.attempts ?? []),
     { grade: existing.grade, at: existing.updatedAt }
   ];
@@ -85,7 +74,7 @@ export function retakeChapter(
     [volumeId]: {
       ...volume,
       [chapterId]: {
-        grade: -1, // <- pendente
+        grade: -1, // pendente
         updatedAt: now,
         locked: false,
         attempts

@@ -28,13 +28,7 @@ export default function ChapterHome() {
 
   const volume = useMemo(() => VOLUMES.find((v) => v.id === volumeId), [volumeId]);
 
-  if (!volume) {
-    return (
-      <div className="page">
-        <Card>{COPY.chapter.volumeNotFound}</Card>
-      </div>
-    );
-  }
+  if (!volume) return <div>{COPY.chapter.volumeNotFound}</div>;
 
   const vId = volume.id as VolumeId;
   const manifest = getManifest(vId);
@@ -49,12 +43,11 @@ export default function ChapterHome() {
 
   const backLabel = COPY.chapter.backToVolume(volume.title);
 
-  // --------- acesso negado ao capítulo ----------
   if (!access.ok) {
     const prereq = getPrerequisite(vId);
 
     return (
-      <div className="page">
+      <div className="chapter-page">
         <div className="backlink">
           <Link to={`/${volume.id}`}>{backLabel}</Link>
         </div>
@@ -63,8 +56,11 @@ export default function ChapterHome() {
           <strong>{COPY.chapter.accessBlockedTitle}</strong>
           <div className="muted mt-1">
             {access.reason === "VOLUME_PREREQ" && <>{COPY.chapter.prereqBody(prereq)}</>}
+
             {access.reason === "VOLUME_BLOCKED" && <>{COPY.chapter.volumeBlockedBody}</>}
+
             {access.reason === "MANIFEST_NOT_FOUND" && <>{COPY.chapter.manifestNotFoundBody}</>}
+
             {access.reason === "CHAPTER_NOT_FOUND" && <>{COPY.chapter.chapterNotFound}</>}
           </div>
         </Card>
@@ -72,25 +68,20 @@ export default function ChapterHome() {
     );
   }
 
-  // --------- sincroniza input com nota existente ----------
   useEffect(() => {
     const g = existing?.grade;
     if (isValidGradeValue(g)) setInput(String(g));
     else setInput("");
   }, [existing?.grade]);
 
-  // --------- carrega markdown do capítulo ----------
   useEffect(() => {
     let alive = true;
-
     async function load() {
       if (!chapter) return;
       const mod = await chapter.md();
       if (alive) setContent(mod.default);
     }
-
     load();
-
     return () => {
       alive = false;
     };
@@ -98,22 +89,21 @@ export default function ChapterHome() {
 
   if (!manifest || !chapter) {
     return (
-      <div className="page">
+      <div className="chapter-page">
         <div className="backlink">
           <Link to={`/${volume.id}`}>{backLabel}</Link>
         </div>
-        <Card>{COPY.chapter.chapterNotFound}</Card>
+        <div>{COPY.chapter.chapterNotFound}</div>
       </div>
     );
   }
 
-  // --------- bloqueio por viabilidade de média ----------
-  const blocked = isVolumeBlocked(manifest.chapters ?? [], notes[vId]);
+  const blocked = isVolumeBlocked(manifest?.chapters ?? [], notes[vId]);
   const hasValidGrade = isValidGradeValue(existing?.grade);
 
   if (blocked && !hasValidGrade) {
     return (
-      <div className="page">
+      <div className="chapter-page">
         <div className="backlink">
           <Link to={`/${volume.id}`}>{backLabel}</Link>
         </div>
@@ -143,17 +133,13 @@ export default function ChapterHome() {
   }
 
   return (
-    <div className="page">
+    <div className="chapter-page">
       <div className="backlink">
         <Link to={`/${volume.id}`}>{backLabel}</Link>
       </div>
 
-      <div className="page-header">
-        <h1 className="page-title">{volume.title}</h1>
-        <p className="page-subtitle">
-          {chapter.id}. {chapter.title}
-        </p>
-      </div>
+      <h1>{volume.title}</h1>
+      <h2>Capítulo {chapter.id}</h2>
 
       <Card className="chapter-grade-card">
         <strong>{COPY.chapter.gradeLabel}</strong>
@@ -164,7 +150,7 @@ export default function ChapterHome() {
           placeholder={COPY.chapter.gradePlaceholder}
           inputMode="decimal"
           disabled={locked}
-          className="grade-input"
+          className={["grade-input", locked ? "is-disabled" : ""].join(" ")}
         />
 
         <Button onClick={handleSave} size="sm" disabled={locked}>
@@ -184,7 +170,7 @@ export default function ChapterHome() {
 
       {existing?.attempts?.length ? (
         <Section title={COPY.chapter.attemptsTitle}>
-          <Card variant="tight">
+          <Card>
             <ul className="attempts-list">
               {existing.attempts.map((a, idx) => (
                 <li key={idx}>
